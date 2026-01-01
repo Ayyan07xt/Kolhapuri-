@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kolhapuri Craves | Authentic Taste</title>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #e31e24; /* Kolhapuri Red */
+            --dark: #1a1a1a;
+            --grey: #666666;
+            --light-bg: #fdfdfd;
+            --white: #ffffff;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+        body { background: var(--light-bg); color: var(--dark); padding-bottom: 90px; }
+
+        /* --- HEADER --- */
+        .header { background: var(--white); padding: 15px; position: sticky; top: 0; z-index: 1000; box-shadow: var(--shadow); }
+        .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .logo { color: var(--primary); font-size: 1.4rem; font-weight: 900; text-transform: uppercase; letter-spacing: 1px; }
+        .location { font-size: 0.8rem; font-weight: 600; color: var(--grey); }
+
+        .search-box { position: relative; }
+        #searchInput { width: 100%; padding: 14px 45px; border: 1.5px solid #eee; border-radius: 15px; background: #f8f8f8; outline: none; font-size: 0.9rem; transition: 0.3s; }
+        #searchInput:focus { border-color: var(--primary); background: #fff; }
+        .search-box i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--grey); width: 18px; }
+
+        /* --- UI ELEMENTS --- */
+        .banner-container { padding: 15px; display: flex; overflow-x: auto; gap: 12px; scrollbar-width: none; }
+        .banner-container::-webkit-scrollbar { display: none; }
+        .banner { min-width: 88%; height: 160px; border-radius: 20px; flex-shrink: 0; display: flex; flex-direction: column; justify-content: center; padding: 25px; color: white; position: relative; overflow: hidden; }
+        .banner h2 { font-size: 1.8rem; z-index: 2; }
+        .banner p { font-size: 0.9rem; opacity: 0.9; z-index: 2; }
+
+        .section-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 15px 10px; }
+        .section-title { font-weight: 800; font-size: 1.1rem; }
+
+        .cat-scroll { display: flex; overflow-x: auto; padding: 10px 15px; gap: 20px; scrollbar-width: none; }
+        .cat-item { text-align: center; flex-shrink: 0; }
+        .cat-item img { width: 70px; height: 70px; border-radius: 50%; object-fit: cover; margin-bottom: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); border: 2px solid transparent; }
+        .cat-item.active img { border-color: var(--primary); }
+        .cat-item p { font-size: 0.75rem; font-weight: 700; color: #444; }
+
+        /* --- FOOD CARDS --- */
+        .item-card { background: var(--white); margin: 0 15px 15px; border-radius: 18px; display: flex; gap: 15px; padding: 15px; box-shadow: var(--shadow); position: relative; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .item-img { width: 120px; height: 120px; border-radius: 15px; object-fit: cover; }
+        .item-details { flex: 1; }
+        .item-name { font-weight: 700; font-size: 1.05rem; margin-bottom: 4px; display: flex; align-items: center; gap: 5px; }
+        .veg-icon { width: 12px; height: 12px; border: 1px solid green; display: inline-flex; justify-content: center; align-items: center; }
+        .veg-icon::after { content: ''; width: 6px; height: 6px; background: green; border-radius: 50%; }
+        
+        .hotel-name { font-size: 0.8rem; color: var(--grey); margin-bottom: 8px; font-weight: 500; }
+        .item-price { font-weight: 800; font-size: 1.1rem; color: #222; }
+        .rating-badge { background: #1b8d2b; color: white; font-size: 0.7rem; padding: 3px 8px; border-radius: 6px; font-weight: bold; width: fit-content; margin-bottom: 8px; }
+
+        /* --- BUTTONS --- */
+        .btn-add { position: absolute; right: 15px; bottom: 15px; background: #fff; color: #1b8d2b; border: 1.5px solid #e0e0e0; padding: 8px 25px; border-radius: 10px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.05); }
+        .qty-box { position: absolute; right: 15px; bottom: 15px; display: flex; align-items: center; background: #1b8d2b; color: white; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 8px rgba(27, 141, 43, 0.3); }
+        .qty-box button { background: none; border: none; color: white; padding: 10px 15px; font-weight: bold; font-size: 1.1rem; cursor: pointer; }
+        .qty-box span { font-weight: 800; min-width: 20px; text-align: center; }
+
+        /* --- NAV --- */
+        .nav-bar { position: fixed; bottom: 0; width: 100%; background: var(--white); display: flex; justify-content: space-around; padding: 12px 0; box-shadow: 0 -5px 20px rgba(0,0,0,0.05); z-index: 1000; border-top-left-radius: 20px; border-top-right-radius: 20px; }
+        .nav-btn { text-align: center; color: #999; font-size: 0.7rem; font-weight: 600; flex: 1; }
+        .nav-btn.active { color: var(--primary); }
+        .nav-btn i { display: block; margin: 0 auto 5px; width: 24px; height: 24px; }
+        .badge { position: absolute; top: -5px; right: 15%; background: var(--primary); color: white; font-size: 0.65rem; padding: 2px 7px; border-radius: 10px; border: 2px solid white; }
+
+        /* --- FORMS --- */
+        .cart-page { padding: 15px; }
+        .card-box { background: white; border-radius: 20px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 20px; }
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 6px; color: #555; }
+        .input-group input, .input-group textarea { width: 100%; padding: 12px; border: 1.5px solid #eee; border-radius: 12px; font-size: 0.9rem; outline: none; }
+        .input-group input:focus { border-color: var(--primary); }
+
+        .submit-btn { width: 100%; padding: 18px; border-radius: 15px; border: none; font-weight: 800; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 12px; }
+        .wa-color { background: #25D366; color: white; }
+        .mail-color { background: var(--primary); color: white; }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-top">
+            <h1 class="logo">Kolhapuri Craves</h1>
+            <div class="location"><i data-lucide="map-pin" style="width:14px; vertical-align: middle"></i> Kolhapur, MH</div>
+        </div>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search Tambada Pandhara, Biryani...">
+            <i data-lucide="search"></i>
+        </div>
+    </header>
+
+    <main id="main-view"></main>
+
+    <nav class="nav-bar">
+        <div class="nav-btn active" onclick="navigate('home')">
+            <i data-lucide="home"></i> Home
+        </div>
+        <div class="nav-btn" onclick="navigate('hotels')">
+            <i data-lucide="utensils-crosses"></i> Hotels
+        </div>
+        <div class="nav-btn" onclick="navigate('cart')" style="position:relative">
+            <i data-lucide="shopping-cart"></i>
+            <span id="cart-badge" class="badge">0</span> Cart
+        </div>
+        <div class="nav-btn" onclick="navigate('profile')">
+            <i data-lucide="user"></i> Profile
+        </div>
+    </nav>
+
+    <script>
+        // --- DATA ---
+        const ITEMS = [
+            { id: 1, name: "Special Tambada Pandhara Rassa", hotel: "Vinod Hotel", price: 350, rating: 4.9, category: "Thalis", img: "https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=400" },
+            { id: 2, name: "Mutton Loncha (Pickle)", hotel: "Aai Chinese", price: 220, rating: 4.7, category: "Thalis", img: "https://images.unsplash.com/photo-1601050633647-81a35d377f66?w=400" },
+            { id: 3, name: "Kolhapuri Misal Pav", hotel: "Fadke Thali", price: 90, rating: 4.8, category: "Biryani", img: "https://images.unsplash.com/photo-1606491956689-2ea8c5119c85?w=400" },
+            { id: 4, name: "Chicken Dum Biryani", hotel: "Rahat Biryani", price: 180, rating: 4.5, category: "Biryani", img: "https://images.unsplash.com/photo-1563379091339-03b21bc4a4f8?w=400" },
+            { id: 5, name: "Schezwan Triple Rice", hotel: "Red Dragon", price: 240, rating: 4.3, category: "Rolls", img: "https://images.unsplash.com/photo-1585032226651-759b368d7246?w=400" },
+            { id: 6, name: "Veg Crispy", hotel: "Hotel Nainital", price: 160, rating: 4.2, category: "Pizza", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400" }
+        ];
+
+        const PARTNERS = ["Volipa", "Aai Chinese", "Fadke Thali", "Vinod Hotel", "Rahat Biryani", "Red Dragon", "Hotel Nainital", "Rajigre Wada"];
+
+        let cart = [];
+
+        // --- APP ENGINE ---
+        function startApp() {
+            emailjs.init("PWX95xRab_1cjM8Lh");
+            navigate('home');
+        }
+
+        function navigate(page) {
+            const container = document.getElementById('main-view');
+            window.scrollTo(0,0);
+            
+            // UI Toggle
+            document.querySelectorAll('.nav-btn').forEach((btn, idx) => {
+                btn.classList.remove('active');
+                const pages = ['home', 'hotels', 'cart', 'profile'];
+                if(pages[idx] === page) btn.classList.add('active');
+            });
+
+            if(page === 'home') renderHome();
+            else if(page === 'hotels') renderHotels();
+            else if(page === 'cart') renderCart();
+            else if(page === 'profile') renderProfile();
+            
+            lucide.createIcons();
+        }
+
+        function renderHome() {
+            let html = `
+                <div class="banner-container">
+                    <div class="banner" style="background: linear-gradient(135deg, #e31e24, #910f13);">
+                        <p>AUTHENTIC TASTE</p>
+                        <h2>Kolhapuri Special</h2>
+                        <small>Tambada Pandhara Rassa @ ₹350</small>
+                    </div>
+                    <div class="banner" style="background: linear-gradient(135deg, #f39c12, #d35400);">
+                        <p>BEST DEALS</p>
+                        <h2>30% OFF</h2>
+                        <small>On all Veg Thalis today</small>
+                    </div>
+                </div>
+                
+                <div class="section-header">
+                    <span class="section-title">Inspiration for your first order</span>
+                </div>
+                <div class="cat-scroll">
+                    ${['Thalis', 'Biryani', 'Pizza', 'Burger', 'Rolls', 'Drinks'].map(c => `
+                        <div class="cat-item" onclick="searchBy('${c}')">
+                            <img src="https://source.unsplash.com/150x150/?${c},food">
+                            <p>${c}</p>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="section-header">
+                    <span class="section-title">Recommended for You</span>
+                </div>
+                <div id="item-list">${drawCards(ITEMS)}</div>
+            `;
+            document.getElementById('main-view').innerHTML = html;
+        }
+
+        function renderHotels() {
+            let html = `<div class="section-header"><span class="section-title">Popular Restaurants</span></div>`;
+            PARTNERS.forEach(name => {
+                html += `
+                    <div class="item-card" onclick="searchBy('${name}')" style="align-items:center; cursor:pointer">
+                        <div style="background:var(--primary); color:white; width:60px; height:60px; border-radius:15px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:1.5rem">
+                            ${name[0]}
+                        </div>
+                        <div class="item-details">
+                            <div class="item-name">${name}</div>
+                            <div class="hotel-name">Kolhapuri, North Indian, Chinese</div>
+                            <div class="rating-badge">★ 4.4 • 25 mins</div>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('main-view').innerHTML = html;
+        }
+
+        function drawCards(data) {
+            return data.map(item => {
+                const inCart = cart.find(c => c.id === item.id);
+                return `
+                    <div class="item-card">
+                        <img src="${item.img}" class="item-img">
+                        <div class="item-details">
+                            <div class="item-name">${item.name}</div>
+                            <div class="hotel-name">${item.hotel}</div>
+                            <div class="rating-badge">★ ${item.rating}</div>
+                            <div class="item-price">₹${item.price}</div>
+                            ${inCart ? `
+                                <div class="qty-box">
+                                    <button onclick="changeQty(${item.id}, -1)">-</button>
+                                    <span>${inCart.qty}</span>
+                                    <button onclick="changeQty(${item.id}, 1)">+</button>
+                                </div>
+                            ` : `
+                                <button class="btn-add" onclick="add(${item.id})">ADD</button>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCart() {
+            const total = cart.reduce((acc, c) => acc + (c.price * c.qty), 0);
+            if(cart.length === 0) {
+                document.getElementById('main-view').innerHTML = `
+                    <div style="text-align:center; padding:80px 20px">
+                        <img src="https://cdn-icons-png.flaticon.com/512/11329/11329061.png" width="120" style="margin-bottom:20px; filter: grayscale(1)">
+                        <h3>Your cart is empty</h3>
+                        <p style="color:gray; margin: 10px 0 25px">Add something delicious to start an order</p>
+                        <button class="submit-btn mail-color" onclick="navigate('home')">Browse Restaurants</button>
+                    </div>`;
+                return;
+            }
+
+            let html = `<div class="section-header"><span class="section-title">Order Summary</span></div>`;
+            html += drawCards(cart);
+            html += `
+                <div class="cart-page">
+                    <div class="card-box">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:15px; font-weight:800; font-size:1.1rem">
+                            <span>To Pay</span><span>₹${total}</span>
+                        </div>
+                        <div class="input-group"><label>Deliver to</label><input type="text" id="uName" placeholder="Your Name"></div>
+                        <div class="input-group"><label>Phone</label><input type="tel" id="uPhone" placeholder="Mobile Number"></div>
+                        <div class="input-group"><label>Address</label><textarea id="uAddr" rows="3" placeholder="Full Address with Landmark"></textarea></div>
+                        
+                        <button class="submit-btn wa-color" onclick="doOrder('WA')"><i data-lucide="phone"></i> Order on WhatsApp</button>
+                        <button class="submit-btn mail-color" onclick="doOrder('MAIL')"><i data-lucide="mail"></i> Order via Email</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('main-view').innerHTML = html;
+        }
+
+        function renderProfile() {
+            document.getElementById('main-view').innerHTML = `
+                <div style="padding:40px 20px; text-align:center">
+                    <div style="width:80px; height:80px; background:#f0f0f0; border-radius:50%; margin: 0 auto 15px; display:flex; align-items:center; justify-content:center">
+                        <i data-lucide="user" style="width:40px; height:40px; color:#ccc"></i>
+                    </div>
+                    <h2>Kolhapuri Foodie</h2>
+                    <p style="color:gray">+91 7757007795</p>
+                    <div style="margin-top:30px; text-align:left">
+                        <div style="background:white; border-radius:15px; padding:5px">
+                            <div style="padding:15px; border-bottom:1px solid #f5f5f5">Manage Addresses</div>
+                            <div style="padding:15px; border-bottom:1px solid #f5f5f5">Payment Modes</div>
+                            <div style="padding:15px">Help & Support</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- FUNCTIONS ---
+        function add(id) {
+            const item = ITEMS.find(i => i.id === id);
+            cart.push({ ...item, qty: 1 });
+            updateUI();
+        }
+
+        function changeQty(id, delta) {
+            const item = cart.find(c => c.id === id);
+            if(item) {
+                item.qty += delta;
+                if(item.qty <= 0) cart = cart.filter(c => c.id !== id);
+            }
+            updateUI();
+        }
+
+        function updateUI() {
+            const count = cart.reduce((a, b) => a + b.qty, 0);
+            document.getElementById('cart-badge').innerText = count;
+            
+            // Refresh current view logic
+            const currentActive = document.querySelector('.nav-btn.active').innerText.trim().toLowerCase();
+            if(currentActive === 'home') renderHome();
+            if(currentActive === 'cart') renderCart();
+            lucide.createIcons();
+        }
+
+        function searchBy(term) {
+            document.getElementById('searchInput').value = term;
+            const t = term.toLowerCase();
+            const filtered = ITEMS.filter(i => i.name.toLowerCase().includes(t) || i.hotel.toLowerCase().includes(t) || i.category.toLowerCase().includes(t));
+            navigate('home');
+            document.getElementById('item-list').innerHTML = drawCards(filtered);
+        }
+
+        document.getElementById('searchInput').addEventListener('input', (e) => searchBy(e.target.value));
+
+        function doOrder(type) {
+            const name = document.getElementById('uName').value;
+            const phone = document.getElementById('uPhone').value;
+            const addr = document.getElementById('uAddr').value;
+            if(!name || !phone || !addr) return alert("Bhai, sari details toh bhar do!");
+
+            const total = cart.reduce((a, b) => a + (b.price * b.qty), 0);
+            const itemsSummary = cart.map(i => `${i.name} (${i.qty})`).join(', ');
+
+            if(type === 'WA') {
+                const text = `*KOLHAPURI CRAVES ORDER*%0A---%0A*Name:* ${name}%0A*Phone:* ${phone}%0A*Addr:* ${addr}%0A---%0A*Items:* ${itemsSummary}%0A*Total:* ₹${total}`;
+                window.open(`https://wa.me/917757007795?text=${text}`);
+            } else {
+                emailjs.send("service_fmye969", "template_gqozdiy", {
+                    from_name: name,
+                    message: `Order: ${itemsSummary} | Total: ₹${total} | Addr: ${addr} | Tel: ${phone}`,
+                    to_name: "Kolhapuri Craves Admin"
+                }).then(() => {
+                    alert("Aapka order mil gaya! Email bhej diya gaya hai.");
+                    cart = [];
+                    updateUI();
+ 
